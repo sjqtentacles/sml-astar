@@ -12,6 +12,13 @@ end
 
 signature ASTAR =
 sig
+  (* Raised when `neighbors` returns a cost that is negative or not a number. *)
+  exception NegativeCost
+
+  (* find neighbors heuristic eq start goal: a cheapest path with the cost from
+     `start` at each node, or NONE.  The path is optimal if the heuristic is
+     admissible (never more than the true remaining cost); it need not be
+     consistent. *)
   val find : ('n -> ('n * real) list)
              -> ('n -> 'n -> real)
              -> ('n -> 'n -> bool)
@@ -21,6 +28,9 @@ end
 
 signature DIJKSTRA =
 sig
+  (* Raised when `neighbors` returns a cost that is negative or not a number. *)
+  exception NegativeCost
+
   val sssp : ('n -> ('n * real) list)
              -> ('n -> 'n -> bool)
              -> 'n

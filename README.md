@@ -29,7 +29,7 @@ val nbrs8 = Grid.neighbors8 g (3, 3)   (* + diagonals *)
 (* A* search: neighbors, heuristic, equality, start, goal *)
 val path = AStar.find
   (Grid.neighbors8 g)      (* neighbor function: node -> (node * real) list *)
-  Grid.euclidean            (* heuristic *)
+  Grid.octile               (* heuristic *)
   (fn (x1,y1) (x2,y2) => x1=x2 andalso y1=y2)
   (0, 0) (9, 9)
 (* => SOME [(0,0), (1,1), ..., (9,9)] with costs, or NONE if no path *)
@@ -41,6 +41,19 @@ val dists = Dijkstra.sssp
   (0, 0)
 (* => list of ((x,y), distance) for all reachable cells *)
 ```
+
+`AStar.find` returns a cheapest path if the heuristic is admissible, that is,
+never larger than the true remaining cost (it need not be consistent). `Grid`
+has four:
+
+| Heuristic | `neighbors4` | `neighbors8` |
+|---|---|---|
+| `Grid.manhattan` | best choice | **not admissible** |
+| `Grid.octile` | admissible | best choice |
+| `Grid.euclidean`, `Grid.chebyshev` | admissible | admissible |
+
+Edge costs must be `>= 0.0`; a negative or NaN cost raises
+`AStar.NegativeCost` or `Dijkstra.NegativeCost`.
 
 ## Example
 
@@ -56,7 +69,7 @@ A* and Dijkstra on a 6x6 8-connected grid (wall column x=3, rows 0..4):
 A* path (0,0) -> (5,5):
   steps      = 7
   total cost = 8.2426
-  route      = (0,0) (1,1) (2,2) (2,3) (2,4) (3,5) (4,5) (5,5)
+  route      = (0,0) (1,1) (1,2) (2,3) (2,4) (3,5) (4,5) (5,5)
 
 Dijkstra from (0,0):
   reachable cells = 31

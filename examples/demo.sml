@@ -17,7 +17,7 @@ val g = Grid.make 6 6 (fn (x, y) => not (x = 3 andalso y <= 4))
 val () = print "A* and Dijkstra on a 6x6 8-connected grid (wall column x=3, rows 0..4):\n\n"
 
 val () =
-  case AStar.find (Grid.neighbors8 g) Grid.manhattan eqNode (0, 0) (5, 5) of
+  case AStar.find (Grid.neighbors8 g) Grid.octile eqNode (0, 0) (5, 5) of
     NONE => print "A*: no path\n"
   | SOME path =>
       let
