@@ -8,6 +8,8 @@
 structure Dijkstra : DIJKSTRA =
 struct
 
+  exception NegativeCost
+
   fun insertSorted (entry as (d : real, _)) [] = [entry]
     | insertSorted (entry as (d : real, _)) ((x as (dx, _)) :: rest) =
         if d <= dx then entry :: x :: rest
@@ -45,7 +47,8 @@ struct
                 val visited' = (node, dist) :: visited
                 val nbrs = neighbors node
                 fun expand (nbr, cost) =
-                  if memberVisited nbr visited'
+                  if not (cost >= 0.0) then raise NegativeCost
+                  else if memberVisited nbr visited'
                   then NONE
                   else SOME (dist + cost, nbr)
                 val newEntries = List.mapPartial expand nbrs
